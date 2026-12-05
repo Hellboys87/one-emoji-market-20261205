@@ -10,6 +10,13 @@ import { join } from "node:path";
 
 const emoji = "🩸";
 
+// Safeguard: the sealed scorer requires entry.txt to be exactly one emoji.
+// Validate before writing — never silently emit a wrong/empty value.
+if (Array.from(emoji).length !== 1 || !/\p{Extended_Pictographic}/u.test(emoji)) {
+  console.error(`Invalid entry emoji: ${JSON.stringify(emoji)} — must be exactly one emoji code point`);
+  process.exit(1);
+}
+
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), emoji, "utf8");
